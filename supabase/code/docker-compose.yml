@@ -153,6 +153,9 @@ services:
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_EXP: ${JWT_EXPIRY}
+      # maestrOS: sessão curta (no máximo 12 h, cai depois de 2 h parada)
+      GOTRUE_SESSIONS_TIMEBOX: ${SESSIONS_TIMEBOX:-12h}
+      GOTRUE_SESSIONS_INACTIVITY_TIMEOUT: ${SESSIONS_INACTIVITY_TIMEOUT:-2h}
 
       # Legacy symmetric HS256 key
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
