@@ -77,6 +77,10 @@ services:
   kong:
     image: kong/kong:3.9.1
     restart: unless-stopped
+    # maestrOS: o n8n chama as entradas pela rede privada. Sem MAESTROS_IP_PRIVADO a porta fica só no próprio servidor.
+    # Teste e produção usam este mesmo arquivo: cada um com a sua MAESTROS_PORTA_PRIVADA.
+    ports:
+      - "${MAESTROS_IP_PRIVADO:-127.0.0.1}:${MAESTROS_PORTA_PRIVADA:-8000}:8000"
     networks:
       default:
         aliases:
@@ -447,6 +451,8 @@ services:
       EVOLUTION_URL: ${EVOLUTION_URL:-}
       EVOLUTION_INSTANCIA_ZE: ${EVOLUTION_INSTANCIA_ZE:-}
       EVOLUTION_APIKEY_ZE: ${EVOLUTION_APIKEY_ZE:-}
+      # maestrOS: token da entrada de leads (n8n -> entrada-leads)
+      MAESTROS_TOKEN_LEADS: ${MAESTROS_TOKEN_LEADS:-}
     command: [ "start", "--main-service", "/home/deno/functions/main" ]
 
 
