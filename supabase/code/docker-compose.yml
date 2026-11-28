@@ -443,7 +443,31 @@ services:
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       # TODO: Allow configuring VERIFY_JWT per function.
       VERIFY_JWT: "${FUNCTIONS_VERIFY_JWT}"
+      # maestrOS: envio de WhatsApp pelo Zé das Métricas
+      EVOLUTION_URL: ${EVOLUTION_URL:-}
+      EVOLUTION_INSTANCIA_ZE: ${EVOLUTION_INSTANCIA_ZE:-}
+      EVOLUTION_APIKEY_ZE: ${EVOLUTION_APIKEY_ZE:-}
     command: [ "start", "--main-service", "/home/deno/functions/main" ]
+
+
+  # maestrOS: copia as funções do maestrOS para a pasta que o edge-runtime lê e fica parado.
+  maestros-funcoes:
+    image: ghcr.io/tbrconsultoria/maestros-functions:${MAESTROS_VERSAO:-latest}
+    restart: unless-stopped
+    volumes:
+      - ./volumes/functions:/target:Z
+
+  # maestrOS: tela + único domínio público; repassa ao Kong só as rotas de API permitidas.
+  painel:
+    image: ghcr.io/tbrconsultoria/maestros-painel:${MAESTROS_VERSAO:-latest}
+    restart: unless-stopped
+    depends_on:
+      kong:
+        condition: service_healthy
+    environment:
+      KONG_UPSTREAM: http://kong:8000
+      MAESTROS_SUPABASE_URL: ${SUPABASE_PUBLIC_URL}
+      MAESTROS_ANON_KEY: ${ANON_KEY}
 
   analytics:
     image: supabase/logflare:1.36.1
